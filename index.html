@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>QR & Barcode Scanner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Google Font (optional) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top left, #1f8cff 0, #6c2bd9 35%, #020617 100%);
+      --card-bg: rgba(15, 23, 42, 0.9);
+      --card-border: rgba(148, 163, 184, 0.3);
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.15);
+      --accent-strong: #16a34a;
+      --accent-danger: #ef4444;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --surface: rgba(15, 23, 42, 0.7);
+      --table-header: rgba(15, 23, 42, 0.9);
+      --chip-bg: rgba(148, 163, 184, 0.15);
+      --input-bg: rgba(15, 23, 42, 0.9);
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.45);
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text-main);
+      background: #020617;
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, #22c55e, #0ea5e9 50%, #6366f1 100%);
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: #0b1120;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin: 0 0 2px 0;
+      letter-spacing: 0.02em;
+    }
+
+    .header-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .header-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 960px) {
+      .grid {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      border: 1px solid var(--card-border);
+      padding: 16px 16px 18px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #38bdf8;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-end;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 120px;
+    }
+
+    select,
+    input[type="text"] {
+      padding: 8px 9px;
+      font-size: 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: var(--input-bg);
+      color: var(--text-main);
+      outline: none;
+      min-height: 34px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    select:focus,
+    input[type="text"]:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3);
+      background: rgba(15, 23, 42, 1);
+    }
+
+    button {
+      cursor: pointer;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      white-space: nowrap;
+      transition: background 0.16s ease, transform 0.08s ease, box-shadow 0.16s ease, opacity 0.12s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    #startBtn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #022c22;
+      box-shadow: 0 10px 25px rgba(22, 163, 74, 0.35);
+    }
+
+    #startBtn:hover {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      box-shadow: 0 12px 30px rgba(22, 163, 74, 0.45);
+    }
+
+    #stopBtn {
+      background: rgba(15, 23, 42, 0.95);
+      color: #f97316;
+      border: 1px solid rgba(248, 250, 252, 0.1);
+    }
+
+    #stopBtn:hover {
+      background: rgba(15, 23, 42, 1);
+    }
+
+    #exportBtn {
+      background: rgba(15, 23, 42, 0.95);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    #exportBtn:hover {
+      background: rgba(15, 23, 42, 1);
+    }
+
+    #clearBtn {
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--accent-danger);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+
+    #clearBtn:hover {
+      background: rgba(15, 23, 42, 1);
+    }
+
+    #video {
+      width: 100%;
+      max-width: 640px;
+      background: radial-gradient(circle at 10% 0, #1f2937 0, #020617 40%);
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+      margin-top: 2px;
+    }
+
+    #video::backdrop {
+      background-color: #000;
+    }
+
+    #status {
+      margin-top: 8px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #6b7280;
+      box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.0);
+      transition: background 0.18s ease, box-shadow 0.24s ease;
+    }
+
+    .status-active {
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.9);
+    }
+
+    .status-error {
+      background: var(--accent-danger);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.9);
+    }
+
+    .muted {
+      color: var(--text-muted);
+    }
+
+    .success {
+      color: #4ade80;
+    }
+
+    .error {
+      color: var(--accent-danger);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .spacer {
+      flex: 1;
+    }
+
+    .chip {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--chip-bg);
+      color: var(--text-main);
+    }
+
+    .link-btn {
+      color: #60a5fa;
+      text-decoration: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid rgba(96, 165, 250, 0.6);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .link-btn:hover {
+      background: rgba(15, 23, 42, 1);
+    }
+
+    .last-scan {
+      margin-top: 12px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px dashed rgba(148, 163, 184, 0.5);
+      font-size: 12px;
+    }
+
+    details {
+      margin-top: 12px;
+      padding: 10px 10px 8px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 12px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::before {
+      content: "▸";
+      display: inline-block;
+      margin-right: 6px;
+      font-size: 10px;
+      transform-origin: center;
+      transition: transform 0.16s ease;
+    }
+
+    details[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      color: var(--text-main);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--table-header);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.5);
+      font-weight: 500;
+      padding: 8px 7px;
+      text-align: left;
+      z-index: 1;
+    }
+
+    tbody td {
+      border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+      padding: 7px 7px;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    tbody tr:nth-child(odd) {
+      background: rgba(15, 23, 42, 0.75);
+    }
+
+    tbody tr:hover {
+      background: rgba(15, 23, 42, 1);
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    .log-wrapper {
+      overflow: auto;
+      max-height: 60vh;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .log-meta {
+      margin: 6px 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-local {
+      padding: 3px 6px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 10px;
+      }
+
+      header {
+        padding: 12px 13px;
+      }
+
+      .controls {
+        align-items: stretch;
+      }
+
+      label {
+        flex: 1 1 100%;
+      }
+
+      #startBtn,
+      #stopBtn {
+        flex: 1;
+        justify-content: center;
+      }
+
+      .card {
+        padding: 13px 12px 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        scroll-behavior: auto !important;
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <div class="logo-circle">QR</div>
+        <div>
+          <h1>ScanTrack</h1>
+          <div class="header-subtitle">
+            Scan units, products, and locations from any device – with instant log and export.
+          </div>
+        </div>
+      </div>
+      <div class="header-pill">
+        <span class="header-pill-dot"></span>
+        Camera-ready · HTTPS required
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: Scanner -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <span class="card-title-dot"></span>
+              Live Scanner
+            </div>
+            <div class="card-subtitle">
+              Select a camera, choose a category, and start scanning.
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <label>
+            Camera
+            <select id="cameraSelect"></select>
+          </label>
+
+          <label>
+            Category
+            <select id="category">
+              <option value="Product">Product</option>
+              <option value="Unit">Unit</option>
+              <option value="Location">Location</option>
+            </select>
+          </label>
+
+          <label style="flex:1 1 160px;">
+            Note
+            <input id="note" type="text" placeholder="Optional (e.g., Aisle 12, Room 3B)">
+          </label>
+
+          <button id="startBtn" type="button">
+            ▶ Start Scan
+          </button>
+
+          <button id="stopBtn" type="button">
+            ■ Stop
+          </button>
+        </div>
+
+        <video id="video" playsinline></video>
+
+        <div id="status" class="muted">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusText">Status: Idle.</span>
+        </div>
+
+        <div class="last-scan">
+          <div class="row">
+            <strong>Last scan</strong>
+            <span class="chip" id="lastFormat"></span>
+            <span class="spacer"></span>
+            <button id="openLinkBtn" class="link-btn" style="display:none;" type="button">
+              Open linked page
+            </button>
+          </div>
+          <div style="margin-top:4px;">
+            <span id="lastValue" class="success"></span>
+          </div>
+          <div class="muted" style="margin-top:2px;" id="lastTime"></div>
+        </div>
+
+        <details>
+          <summary>Manual entry / USB barcode scanner</summary>
+          <div class="row" style="margin-top:8px;">
+            <input id="manualInput" type="text" placeholder="Click here, then scan or type the code and press Enter" style="flex:1;">
+            <button id="manualLogBtn" type="button">Log</button>
+          </div>
+          <div class="muted" style="margin-top:6px;">
+            Most handheld scanners type the code and press Enter automatically.
+          </div>
+        </details>
+      </section>
+
+      <!-- RIGHT: Log -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <span class="card-title-dot" style="background:#f97316;"></span>
+              Scan Log
+            </div>
+            <div class="card-subtitle">
+              Every scan is saved locally on this device for quick review and export.
+            </div>
+          </div>
+          <div class="row">
+            <button id="exportBtn" type="button">⬇ Export CSV</button>
+            <button id="clearBtn" type="button">✖ Clear</button>
+          </div>
+        </div>
+
+        <div class="log-meta">
+          <span class="badge-local">Local storage</span>
+          <span>Clearing will remove all entries from this browser only.</span>
+        </div>
+
+        <div class="log-wrapper">
+          <table id="logTable">
+            <thead>
+              <tr>
+                <th class="nowrap">Time</th>
+                <th>Category</th>
+                <th>Value</th>
+                <th>Format</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    import { BrowserMultiFormatReader, NotFoundException } from "https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/+esm";
+
+    const video = document.getElementById('video');
+    const cameraSelect = document.getElementById('cameraSelect');
+    const categorySel = document.getElementById('category');
+    const noteInput = document.getElementById('note');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const status = document.getElementById('status');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const lastValue = document.getElementById('lastValue');
+    const lastFormat = document.getElementById('lastFormat');
+    const lastTime = document.getElementById('lastTime');
+    const openLinkBtn = document.getElementById('openLinkBtn');
+    const manualInput = document.getElementById('manualInput');
+    const manualLogBtn = document.getElementById('manualLogBtn');
+    const logTableBody = document.querySelector('#logTable tbody');
+
+    const codeReader = new BrowserMultiFormatReader();
+    let currentDeviceId = null;
+    let scanning = false;
+
+    const codeMapping = {
+      // "012345678905": "https://yourdomain.example/products/012345678905",
+      // "UNIT-ABC123": "https://yourdomain.example/units/ABC123",
+      // "LOC-R3B": "https://yourdomain.example/locations/R3B"
+    };
+
+    const loadLogs = () => JSON.parse(localStorage.getItem('scanLogs') || '[]');
+    const saveLogs = (logs) => localStorage.setItem('scanLogs', JSON.stringify(logs));
+
+    function renderLogs() {
+      const logs = loadLogs();
+      logTableBody.innerHTML = '';
+      for (const item of logs.slice().reverse()) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="nowrap">${new Date(item.ts).toLocaleString()}</td>
+          <td>${item.category}</td>
+          <td>${escapeHtml(item.value)}</td>
+          <td>${item.format || ''}</td>
+          <td>${escapeHtml(item.note || '')}</td>
+        `;
+        logTableBody.appendChild(tr);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[s]);
+    }
+
+    async function listCameras() {
+      try {
+        const devices = await codeReader.listVideoInputDevices();
+        cameraSelect.innerHTML = '';
+        devices.forEach((d, i) => {
+          const opt = document.createElement('option');
+          opt.value = d.deviceId;
+          opt.textContent = d.label || `Camera ${i + 1}`;
+          cameraSelect.appendChild(opt);
+        });
+        if (devices.length) {
+          currentDeviceId = devices[0].deviceId;
+          cameraSelect.value = currentDeviceId;
+          setStatus('Ready. Select Start to begin scanning.', 'idle');
+        } else {
+          setStatus('No cameras found. Use manual entry instead.', 'error');
+        }
+      } catch (e) {
+        console.error(e);
+        setStatus('Unable to list cameras. Check permissions.', 'error');
+      }
+    }
+
+    cameraSelect.addEventListener('change', () => {
+      currentDeviceId = cameraSelect.value;
+      if (scanning) {
+        stopScan();
+        startScan();
+      }
+    });
+
+    function logScan(value, format, category, note) {
+      const entry = { ts: Date.now(), value, format, category, note };
+      const logs = loadLogs();
+      logs.push(entry);
+      saveLogs(logs);
+      renderLogs();
+
+      lastValue.textContent = value;
+      lastFormat.textContent = format ? format : 'Unknown format';
+      lastTime.textContent = `Scanned at ${new Date(entry.ts).toLocaleTimeString()}`;
+
+      const mapped = codeMapping[value];
+      if (mapped) {
+        openLinkBtn.style.display = '';
+        openLinkBtn.onclick = () => window.open(mapped, '_blank');
+      } else {
+        openLinkBtn.style.display = 'none';
+        openLinkBtn.onclick = null;
+      }
+    }
+
+    function setStatus(message, type = 'idle') {
+      statusText.textContent = `Status: ${message}`;
+      statusDot.classList.remove('status-active', 'status-error');
+      if (type === 'active') statusDot.classList.add('status-active');
+      if (type === 'error') statusDot.classList.add('status-error');
+    }
+
+    function startScan() {
+      if (!currentDeviceId) {
+        setStatus('Select a camera to start scanning.', 'error');
+        return;
+      }
+      setStatus('Starting camera…', 'active');
+      scanning = true;
+
+      codeReader.decodeFromVideoDevice(currentDeviceId, video, (result, err) => {
+        if (result) {
+          const cat = categorySel.value;
+          const note = noteInput.value.trim();
+          logScan(result.getText(), result.getBarcodeFormat(), cat, note);
+          setStatus('Scan captured. Ready for next code.', 'active');
+          pauseBriefly();
+        } else if (err && !(err instanceof NotFoundException)) {
+          console.error(err);
+          setStatus(`Error: ${err}`, 'error');
+        } else {
+          setStatus('Scanning… Hold code steady in front of the camera.', 'active');
+        }
+      }).catch(e => {
+        console.error(e);
+        setStatus('Could not start camera. Check permissions and HTTPS.', 'error');
+        scanning = false;
+      });
+    }
+
+    function stopScan() {
+      scanning = false;
+      try {
+        codeReader.reset();
+        setStatus('Stopped.', 'idle');
+      } catch (e) {
+        console.error(e);
+        setStatus('Stopped (with errors in reset).', 'error');
+      }
+    }
+
+    function pauseBriefly() {
+      stopScan();
+      setTimeout(() => {
+        if (currentDeviceId) startScan();
+      }, 500);
+    }
+
+    startBtn.addEventListener('click', startScan);
+    stopBtn.addEventListener('click', stopScan);
+
+    manualLogBtn.addEventListener('click', () => {
+      const v = manualInput.value.trim();
+      if (!v) return;
+      logScan(v, '', categorySel.value, noteInput.value.trim());
+      manualInput.value = '';
+      manualInput.focus();
+      setStatus('Manual code logged.', 'active');
+    });
+
+    manualInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        manualLogBtn.click();
+      }
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const rows = loadLogs();
+      const header = ['Time', 'Category', 'Value', 'Format', 'Note'];
+      const csvRows = [header.join(',')];
+      for (const r of rows) {
+        const cols = [
+          new Date(r.ts).toISOString(),
+          r.category || '',
+          r.value || '',
+          r.format || '',
+          r.note || ''
+        ].map(s => `"${String(s).replace(/"/g, '""')}"`);
+        csvRows.push(cols.join(','));
+      }
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `scan-log-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setStatus('CSV exported.', 'idle');
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (confirm('Clear all logged scans? This cannot be undone.')) {
+        localStorage.removeItem('scanLogs');
+        renderLogs();
+        lastValue.textContent = '';
+        lastFormat.textContent = '';
+        lastTime.textContent = '';
+        openLinkBtn.style.display = 'none';
+        setStatus('Log cleared.', 'idle');
+      }
+    });
+
+    renderLogs();
+    await listCameras();
+
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      setStatus('Use HTTPS or localhost for camera access.', 'error');
+    }
+  </script>
+</body>
+</html>
